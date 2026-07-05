@@ -446,6 +446,9 @@ while ($true) {
     for ($i = 0; $i -lt $profiles.Count; $i++) {
         Write-Host ("  {0}) {1}" -f ($i + 1), $profiles[$i].name)
     }
+    if ($profiles.Count -eq 0) {
+        Write-Host "  1) 등록가능" -ForegroundColor DarkGray
+    }
     Write-Host ""
     Write-Host "  A) 새 항목 추가"
     Write-Host "  D) 항목 삭제"
