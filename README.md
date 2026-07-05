@@ -1,5 +1,7 @@
 # CustomGameBridgeLauncher
 
+*(English version: [README.en.md](README.en.md), launcher: `Launcher-en.bat` / `Menu.en.ps1`)*
+
 Lenovo 3D Studio(Legion 3D 디스플레이 + 아이트래킹 카메라)의 **Game Engine / Game Bridge**는
 약 30개의 하드코딩된 게임 목록에만 위빙(SBS 인터레이스)과 아이트래킹을 지원합니다. 이 프로젝트는
 Lenovo가 이미 설치한 GameBridge 페이로드(ReShade64.dll + GameBridge.addon + 셰이더 +
