@@ -341,6 +341,80 @@ function Move-DataFolder {
 }
 
 # ---------------------------------------------------------------------------
+# Help / tutorial
+# ---------------------------------------------------------------------------
+function Show-Help {
+    param(
+        [switch]$FirstRun
+    )
+
+    Write-Host ""
+    Write-Host "======================================================================" -ForegroundColor Cyan
+    if ($FirstRun) {
+        Write-Host "  처음 실행하시는군요! 간단한 사용법을 안내해 드릴게요." -ForegroundColor Cyan
+    } else {
+        Write-Host "  도움말" -ForegroundColor Cyan
+    }
+    Write-Host "======================================================================" -ForegroundColor Cyan
+
+    Write-Host ""
+    Write-Host "이 프로그램이 하는 일" -ForegroundColor Cyan
+    Write-Host "  Lenovo 3D Studio는 약 30개의 정해진 게임에만 위빙과 아이트래킹을"
+    Write-Host "  지원합니다. 이 런처는 같은 기능을 내가 가진 다른 아무 게임에나"
+    Write-Host "  적용할 수 있게 해주는 도구입니다."
+    Write-Host "  * 32비트 게임은 지원되지 않습니다 (64비트 게임만 가능합니다)." -ForegroundColor DarkGray
+
+    Write-Host ""
+    Write-Host "위빙 / 아이트래킹이 뭔가요?" -ForegroundColor Cyan
+    Write-Host "  - 위빙(Weaving): 노트북의 3D 화면 패널이 왼쪽/오른쪽 눈에 서로 다른"
+    Write-Host "    화면을 보여주도록 화면을 짜맞추는 것입니다. 이게 켜져야 입체(3D)로 보입니다."
+    Write-Host "  - 아이트래킹(Eye Tracking): 노트북 카메라로 내 눈 위치를 실시간으로"
+    Write-Host "    추적해서, 고개를 움직여도 3D가 어긋나지 않게 보정해주는 기능입니다."
+
+    Write-Host ""
+    Write-Host "변환 방식 3가지 (A로 새 항목을 추가할 때 고르는 것)" -ForegroundColor Cyan
+    Write-Host "  1) SuperDepth3D    - 일반 2D 게임을 Lenovo가 자동으로 깊이를 추정해서"
+    Write-Host "                       입체로 바꿔주는 방식. 대부분의 게임은 이걸 고르면 됩니다."
+    Write-Host "  2) Geo-11/3DMigoto - 게임이 이미 3DMigoto 같은 도구로 좌우 화면(SBS)을"
+    Write-Host "                       직접 만들고 있을 때, 거기에 위빙만 입혀주는 방식."
+    Write-Host "  3) VRto3D/SteamVR  - UEVR로 VR처럼 바꾼 언리얼 엔진 게임을 SteamVR +"
+    Write-Host "                       VRto3D를 거쳐 3D 화면으로 출력하는 방식."
+    Write-Host "  * 어떤 걸 골라야 할지 모르겠으면 우선 1번(SuperDepth3D)을 시도해보세요." -ForegroundColor DarkGray
+
+    Write-Host ""
+    Write-Host "메뉴 사용법" -ForegroundColor Cyan
+    Write-Host "  - 숫자(1, 2, 3 ...): 이미 등록된 게임을 그 번호로 바로 실행합니다."
+    Write-Host "  - A) 새 항목 추가: 새 게임을 등록합니다. 변환 방식을 고르고 게임의"
+    Write-Host "    실행 파일을 선택하면, 바로 한 번 실행해서 보여줍니다."
+    Write-Host "  - D) 항목 삭제: 등록된 게임을 목록에서 지웁니다."
+    Write-Host "  - M) 설정 저장 위치 변경: 등록된 목록(profiles.json)을 다른 폴더로 옮깁니다."
+    Write-Host "  - H) 도움말: 지금 보고 있는 이 화면을 다시 봅니다."
+    Write-Host "  - Q) 종료: 프로그램을 닫습니다."
+
+    Write-Host ""
+    Write-Host "새 항목을 추가할 때 '실제 화면에서 위빙/아이트래킹이 정상적으로" -ForegroundColor Cyan
+    Write-Host "동작했나요? (y/n)'가 뜨는 이유" -ForegroundColor Cyan
+    Write-Host "  프로그램이 오류 없이 끝났다고 해서 위빙/아이트래킹이 실제로 화면에"
+    Write-Host "  적용됐는지는 알 수 없습니다. 그래서 실행 후 직접 눈으로 화면을 확인하고,"
+    Write-Host "  제대로 입체로 보였으면 y, 아니면 n을 입력하세요. y를 눌러야 다음부터"
+    Write-Host "  메뉴 목록에 저장되어 번호로 바로 실행할 수 있습니다."
+
+    if ($FirstRun) {
+        Write-Host ""
+        Write-Host "지금 바로 시작하려면" -ForegroundColor Green
+        Write-Host "  아직 등록된 게임이 없습니다. 메인 메뉴에서 A를 눌러 위빙을 적용하고" -ForegroundColor Green
+        Write-Host "  싶은 게임의 실행 파일을 선택하세요 (모르겠으면 1번 SuperDepth3D)." -ForegroundColor Green
+        Write-Host ""
+        Write-Host "이 안내는 저장된 항목이 하나도 없을 때 최초 1회만 자동으로 뜹니다." -ForegroundColor DarkGray
+        Write-Host "나중에 다시 보고 싶으면 메인 메뉴에서 H를 누르면 언제든 다시 볼 수 있습니다." -ForegroundColor DarkGray
+    }
+
+    Write-Host ""
+    Write-Host "======================================================================" -ForegroundColor Cyan
+    Read-Host "계속하려면 Enter를 누르세요"
+}
+
+# ---------------------------------------------------------------------------
 # Main menu loop
 # ---------------------------------------------------------------------------
 if (-not (Test-Path $LauncherExe)) {
@@ -351,6 +425,14 @@ if (-not (Test-Path $LauncherExe)) {
 }
 
 Show-Prerequisites
+
+# First run = profiles.json has never been created (not just "currently empty" -
+# Get-ProfileList returns @() in both cases, but Remove-Entry can empty an existing
+# file without deleting it, so we check the file itself to avoid re-showing this
+# after the user adds then removes their only profile).
+if (-not (Test-Path (Get-ProfilesPath))) {
+    Show-Help -FirstRun
+}
 
 while ($true) {
     $profiles = @(Get-ProfileList)
@@ -368,6 +450,7 @@ while ($true) {
     Write-Host "  A) 새 항목 추가"
     Write-Host "  D) 항목 삭제"
     Write-Host "  M) 설정 저장 위치 변경"
+    Write-Host "  H) 도움말"
     Write-Host "  Q) 종료"
     Write-Host "======================================================================"
 
@@ -377,14 +460,22 @@ while ($true) {
     elseif ($choice -eq 'A' -or $choice -eq 'a') { Add-NewEntry }
     elseif ($choice -eq 'D' -or $choice -eq 'd') { Remove-Entry }
     elseif ($choice -eq 'M' -or $choice -eq 'm') { Move-DataFolder }
+    elseif ($choice -eq 'H' -or $choice -eq 'h') { Show-Help }
     else {
         $idx = 0
         if ([int]::TryParse($choice, [ref]$idx) -and $idx -ge 1 -and $idx -le $profiles.Count) {
-            $exitCode = Invoke-Profile $profiles[$idx - 1]
-            if ($exitCode -eq 0) {
+            Invoke-Profile $profiles[$idx - 1] | Out-Null
+
+            # Exit code alone can't tell us whether the weave/eye-tracking was actually
+            # visible on screen (and a nonzero exit code doesn't necessarily mean it failed -
+            # WMI-based exit detection can be flaky) - ask directly instead of showing a
+            # code that looks scarier than the situation usually is.
+            Write-Host ""
+            $confirm = Read-Host "게임이 종료됐습니다. 위빙/아이트래킹이 정상적으로 동작했나요? (y/n)"
+            if ($confirm -eq 'y' -or $confirm -eq 'Y') {
                 Write-Host "완료되었습니다." -ForegroundColor Green
             } else {
-                Write-Host "실패했습니다 (exit code $exitCode). 설정이 맞는지 확인해주세요." -ForegroundColor Red
+                Write-Host "문제가 있었던 것 같습니다. D로 삭제 후 A로 다시 등록해보세요." -ForegroundColor Yellow
             }
         } else {
             Write-Host "잘못된 선택입니다." -ForegroundColor Yellow
