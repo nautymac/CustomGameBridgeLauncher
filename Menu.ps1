@@ -375,8 +375,24 @@ function Show-Help {
     Write-Host "  2) Geo-11/3DMigoto - 게임이 이미 3DMigoto 같은 도구로 좌우 화면(SBS)을"
     Write-Host "                       직접 만들고 있을 때, 거기에 위빙만 입혀주는 방식."
     Write-Host "  3) VRto3D/SteamVR  - UEVR로 VR처럼 바꾼 언리얼 엔진 게임을 SteamVR +"
-    Write-Host "                       VRto3D를 거쳐 3D 화면으로 출력하는 방식."
+    Write-Host "                       VRto3D를 거쳐 3D 화면으로 출력하는 방식. 준비물이 많아"
+    Write-Host "                       조금 더 복잡합니다:"
+    Write-Host "       - UEVR: 원래 VR을 지원하지 않는 언리얼 엔진 게임에 VR 카메라를 강제로"
+    Write-Host "         주입해서, 좌우 눈에 보여줄 스테레오 화면을 만들어내게 해주는 도구."
+    Write-Host "       - SteamVR + VRto3D: SteamVR은 원래 그 좌우 화면을 실제 VR 헤드셋으로"
+    Write-Host "         보내는 역할을 하는데, VRto3D는 '가짜 헤드셋'인 척 SteamVR을 속여서,"
+    Write-Host "         그 화면을 헤드셋 대신 노트북 화면의 별도 창(Headset Window)에 띄웁니다."
+    Write-Host "       - 우리 3번 방식: 그 Headset Window를 그리는 프로세스(vrcompositor.exe)에"
+    Write-Host "         위빙+아이트래킹을 걸어서, 좌우 화면이 노트북 3D 패널에 정상적인"
+    Write-Host "         입체로 보이게 만듭니다."
+    Write-Host "       - 사용 순서: 1) UEVR(또는 UEVRDeluxe)로 게임에 VR을 주입해서 좌우 화면이"
+    Write-Host "         나오는 것을 먼저 확인 -> 2) SteamVR + VRto3D 드라이버 설치 후"
+    Write-Host "         steamvr.vrsettings에서 forcedDriver를 vrto3d로 설정 -> 3) 이 메뉴에서"
+    Write-Host "         3번을 골라 vrcompositor.exe를 한 번 등록(경로는 자동으로 찾아줍니다)"
+    Write-Host "         -> 4) 이후엔 게임+UEVR+SteamVR을 직접 실행하고, 등록된 SteamVR 항목을"
+    Write-Host "         메뉴에서 실행하면 됩니다."
     Write-Host "  * 어떤 걸 골라야 할지 모르겠으면 우선 1번(SuperDepth3D)을 시도해보세요." -ForegroundColor DarkGray
+    Write-Host "  * 3번은 준비물이 많으니, 이미 UEVR로 VR화까지 해둔 게임이 있을 때만 쓰세요." -ForegroundColor DarkGray
 
     Write-Host ""
     Write-Host "메뉴 사용법" -ForegroundColor Cyan
