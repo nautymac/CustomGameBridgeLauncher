@@ -48,14 +48,6 @@
         "is3d":  true
     },
     {
-        "name":  "Alpha Prime (32-bit srReshade, 위빙만 - Ctrl+2로 SBS 토글, 아이트래킹 미지원)",
-        "exePath":  "D:\\Steam\\steamapps\\common\\Alpha Prime\\AlphaPrime.exe",
-        "key":  "AlphaPrime",
-        "mode":  "run",
-        "appid":  2590,
-        "is3d":  true
-    },
-    {
         "name":  "Ruiner",
         "exePath":  "D:\\Steam\\steamapps\\common\\RUINER\\Ruiner\\Binaries\\Win64\\Ruiner-Win64-Shipping.exe",
         "key":  "Ruiner-Win64-Shipping",

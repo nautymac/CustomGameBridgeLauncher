@@ -356,8 +356,9 @@ while ($true) {
     $profiles = @(Get-ProfileList)
 
     Write-Host ""
-    Write-Host "==================== Custom GameBridge Launcher ====================" -ForegroundColor Cyan
+    Write-Host "============== Lenovo Legion9 3D Game Launcher ==============" -ForegroundColor Cyan
     Write-Host (Get-GameEngineStatusText)
+    Write-Host "참고: 32비트 게임은 지원되지 않습니다." -ForegroundColor DarkGray
     Write-Host ""
 
     for ($i = 0; $i -lt $profiles.Count; $i++) {
