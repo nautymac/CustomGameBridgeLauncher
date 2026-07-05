@@ -6,7 +6,10 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 
-$LauncherExe = Join-Path $PSScriptRoot 'bin\Release\net8.0\CustomGameBridgeLauncher.exe'
+$LauncherExe = Join-Path $PSScriptRoot 'bin\Release\net8.0-selfcontained\CustomGameBridgeLauncher.exe'
+if (-not (Test-Path $LauncherExe)) {
+    $LauncherExe = Join-Path $PSScriptRoot 'bin\Release\net8.0\CustomGameBridgeLauncher.exe'
+}
 if (-not (Test-Path $LauncherExe)) {
     $LauncherExe = Join-Path $PSScriptRoot 'bin\Debug\net8.0\CustomGameBridgeLauncher.exe'
 }
