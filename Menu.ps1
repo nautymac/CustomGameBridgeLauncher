@@ -262,10 +262,7 @@ function Add-NewEntry {
     } else {
         Write-Host "지금 바로 실행합니다 (watch 모드: 주입 후 게임을 직접 실행해주세요)..." -ForegroundColor Cyan
     }
-    $exitCode = Invoke-Profile $entry
-    if ($exitCode -ne 0) {
-        Write-Host "프로그램이 오류로 종료됐습니다 (exit code $exitCode)." -ForegroundColor Red
-    }
+    Invoke-Profile $entry | Out-Null
 
     # Exit code only tells us our tool didn't crash - it can't confirm the weave/eye-tracking
     # was actually visible on screen. Only the person watching the display can confirm that,
