@@ -1,0 +1,7 @@
+bin/
+obj/
+datapath.txt
+
+# Third-party reference cache (2.9MB, re-downloadable from
+# https://github.com/BlueSkyDefender/Depth3D) - not our content, don't commit it.
+Overwatch.fxh
