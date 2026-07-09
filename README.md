@@ -23,6 +23,14 @@ Lenovo 소프트웨어를 패치/크랙하지 않습니다 — 이미 설치되�
 GameBridge는 DXGI 스왑체인만 후킹하므로, 스테레오 픽셀이 어떤 경로로 만들어졌든(깊이변환/진짜
 스테레오 렌더링/VR 컴포지터) 동일하게 위빙+아이트래킹을 걸 수 있다는 점이 핵심입니다.
 
+세 번째 시나리오는 UEVR이 아닌 다른 OpenXR 앱(예: desktop2stereo)이 VRto3D를 구동해도 동일하게
+적용됩니다 - `vrcompositor.exe`는 그 OpenXR 세션을 누가 열었는지 신경 쓰지 않기 때문입니다.
+실측 확인: 이 경로(`is3D`/`GB.fx`)에서도 Lenovo `Hotkey.ini`의 `Ctrl+O`(3D 온/오프)와
+`Ctrl+L`(오버레이)이 정상 동작합니다 - 예전에는 `SuperDepth3D.fx` 전용일 것으로(그 파라미터가
+`GB.fx`엔 없으니 조정할 대상 자체가 없을 거라고) 추정했지만, 이 두 개는 `GameEngine.exe` 레벨의
+범용 토글로 보입니다. `KeyDepthIncre`/`KeyPopoutIncre` 등 나머지 depth/popout 조정 단축키는
+`SuperDepth3D` 파라미터 전용이라 `GB.fx`에서 동작 여부가 미확인 상태로 남아있습니다.
+
 ## 요구사항
 
 - **64비트 게임만 완전 지원** (SuperDepth3D + Geo-11 + VRto3D, 위빙 + 아이트래킹 전부).

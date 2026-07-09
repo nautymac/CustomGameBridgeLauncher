@@ -23,6 +23,15 @@ The key idea: GameBridge only hooks the DXGI swap chain, so it doesn't matter ho
 stereo pixels were produced (depth conversion / genuine stereo rendering / VR compositor) -
 the same weaving + eye-tracking can be applied either way.
 
+The third scenario applies just the same when a non-UEVR OpenXR app (e.g. desktop2stereo)
+drives VRto3D instead - `vrcompositor.exe` doesn't care who opened the OpenXR session.
+Confirmed via real testing: on that path (`is3D`/`GB.fx`), Lenovo's `Hotkey.ini` shortcuts
+`Ctrl+O` (3D on/off) and `Ctrl+L` (overlay) both work correctly. Previously assumed to be
+`SuperDepth3D.fx`-only (reasoning that `GB.fx` has no depth/pop-out parameters for them to
+adjust), but these two turn out to be generic `GameEngine.exe`-level toggles. The remaining
+depth/pop-out adjustment hotkeys (`KeyDepthIncre`/`KeyPopoutIncre`/etc.) are still unverified
+on `GB.fx`, since those are `SuperDepth3D`-parameter-specific.
+
 ## Requirements
 
 - **Full support requires 64-bit games** (SuperDepth3D + Geo-11 + VRto3D, both weaving and
