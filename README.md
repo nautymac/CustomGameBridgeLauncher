@@ -31,6 +31,16 @@ GameBridge는 DXGI 스왑체인만 후킹하므로, 스테레오 픽셀이 어�
 범용 토글로 보입니다. `KeyDepthIncre`/`KeyPopoutIncre` 등 나머지 depth/popout 조정 단축키는
 `SuperDepth3D` 파라미터 전용이라 `GB.fx`에서 동작 여부가 미확인 상태로 남아있습니다.
 
+**(v1.0.1에서 수정됨) 같은 프로파일 키를 `is3d` 값만 바꿔서 재주입하면 위빙이 조용히 안 걸리던 버그**:
+`ProfileStore.EnsureProfile`이 예전엔 `ReShade.ini`/`ReShadePreset.ini`가 이미 있으면 그냥 건너뛰었기
+때문에, 어떤 프로파일을 한 번 `--is3d`(`GB@GB.fx`)로 만들었다가 나중에 `--is3d` 없이(SuperDepth3D) 다시
+주입하면 — `GameInjector`는 이번 실행의 `is3d` 값대로 셰이더 파일(`SuperDepth3D.fx`)을 올바르게 복사하지만,
+프리셋은 예전 값(`GB@GB.fx`) 그대로 캐시되어 남아 있어서 **존재하지 않는 기술을 가리키는 프리셋**이
+됐습니다. 이 경우 주입 자체는 성공(exit code 0)하지만 실제로는 위빙이 전혀 트리거되지 않고, `ReShade.log`에도
+에러가 전혀 남지 않아 원인을 알아채기 어려웠습니다(A Juggler's Tale에서 실측 확인, 2026-07-18). 지금은
+프로파일 폴더에 `.is3d` 마커를 남겨서 마지막에 어떤 모드로 채워졌는지 기록하고, 현재 실행의 `is3d` 값과
+다르면 `ReShade.ini`/`ReShadePreset.ini`를 강제로 새로 씁니다.
+
 ## 요구사항
 
 - **64비트 게임만 완전 지원** (SuperDepth3D + Geo-11 + VRto3D, 위빙 + 아이트래킹 전부).
