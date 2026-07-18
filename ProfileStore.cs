@@ -25,16 +25,30 @@ public static class ProfileStore
     /// Lenovo actually ships (Default, and even the vestigial SteamVR one) points at
     /// Techniques=SuperDepth3D@SuperDepth3D.fx, because GameEngine.exe's Is3D=true/GB.fx code
     /// path exists but is never exercised by anything in its own hardcoded catalog. So for
-    /// is3D we write our own minimal preset that just enables the GB.fx weave trigger instead.</summary>
+    /// is3D we write our own minimal preset that just enables the GB.fx weave trigger instead.
+    ///
+    /// A ".is3d" marker records which mode last populated this profile folder. If a later call
+    /// passes a different is3D than what's on record (e.g. a profile first set up with --is3d
+    /// gets re-injected without it, or vice versa), ReShade.ini/ReShadePreset.ini are force-
+    /// regenerated for the new mode instead of being left as stale leftovers - otherwise the
+    /// preset can end up referencing a technique/file (GB@GB.fx or SuperDepth3D@SuperDepth3D.fx)
+    /// that GameInjector never actually copied for the mode actually used this run, and weaving
+    /// silently never triggers (confirmed live with A Juggler's Tale, 2026-07-18: preset said
+    /// GB@GB.fx but only SuperDepth3D.fx was present in the game folder).</summary>
     public static string EnsureProfile(string key, bool is3D = false)
     {
         string dir = GetProfileDir(key);
         Directory.CreateDirectory(dir);
 
+        string modeMarkerPath = Path.Combine(dir, ".is3d");
+        bool modeChanged = !File.Exists(modeMarkerPath)
+            || !bool.TryParse(File.ReadAllText(modeMarkerPath).Trim(), out bool cachedIs3D)
+            || cachedIs3D != is3D;
+
         if (is3D)
         {
             string reshadeIni = Path.Combine(dir, "ReShade.ini");
-            if (!File.Exists(reshadeIni))
+            if (modeChanged || !File.Exists(reshadeIni))
             {
                 File.WriteAllText(reshadeIni, """
                     [GENERAL]
@@ -45,7 +59,7 @@ public static class ProfileStore
                     """);
             }
             string preset = Path.Combine(dir, "ReShadePreset.ini");
-            if (!File.Exists(preset))
+            if (modeChanged || !File.Exists(preset))
             {
                 File.WriteAllText(preset, """
                     Techniques=GB@GB.fx
@@ -53,11 +67,20 @@ public static class ProfileStore
                     """);
             }
         }
+        else if (modeChanged)
+        {
+            // Switching (back) into SuperDepth3D mode - overwrite outright rather than
+            // CopyIfMissing, since a stale is3D=true preset must not survive the switch.
+            File.Copy(Path.Combine(LenovoPaths.DefaultConfigDir, "ReShade.ini"), Path.Combine(dir, "ReShade.ini"), overwrite: true);
+            File.Copy(Path.Combine(LenovoPaths.DefaultConfigDir, "ReShadePreset.ini"), Path.Combine(dir, "ReShadePreset.ini"), overwrite: true);
+        }
         else
         {
             CopyIfMissing(Path.Combine(LenovoPaths.DefaultConfigDir, "ReShade.ini"), Path.Combine(dir, "ReShade.ini"));
             CopyIfMissing(Path.Combine(LenovoPaths.DefaultConfigDir, "ReShadePreset.ini"), Path.Combine(dir, "ReShadePreset.ini"));
         }
+
+        File.WriteAllText(modeMarkerPath, is3D.ToString());
 
         string eyePreDelay = Path.Combine(dir, "EyePreDelay.ini");
         if (!File.Exists(eyePreDelay))
