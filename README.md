@@ -1,4 +1,4 @@
-# CustomGameBridgeLauncher
+﻿# CustomGameBridgeLauncher
 
 *(English version: [README.en.md](README.en.md), launcher: `Launcher-en.bat` / `Menu.en.ps1`)*
 
@@ -19,6 +19,12 @@ Lenovo 소프트웨어를 패치/크랙하지 않습니다 — 이미 설치되�
 | **SuperDepth3D** | 일반 2D 게임 | Lenovo의 깊이버퍼 기반 자동 2D→3D 변환 (`SuperDepth3D.fx`) |
 | **Geo-11 / 3DMigoto** | 이미 SBS를 만드는 게임 | 3DMigoto(Geo-11)로 만든 진짜 스테레오 화면에 위빙만 적용 (`GB.fx` 트리거) |
 | **UEVR + SteamVR + VRto3D** | UEVR로 VR화한 언리얼 게임 | UEVR이 만든 SBS를 VRto3D 가상 HMD("Headset Window")로 출력 → `vrcompositor.exe`에 위빙 적용 |
+
+**방식 3은 게임별로 등록하지 않습니다 — 딱 한 번만 등록하면 됩니다.** 위빙이 걸리는 대상이 게임이
+아니라 SteamVR의 합성 프로세스(`vrcompositor.exe`)라서, UEVR로 돌리는 게임이 몇 개든 등록된 그
+항목 하나를 계속 재사용합니다. 매번 게임할 때는 **메뉴에서 그 항목을 고른 다음 게임을
+UEVR EasyInjector로 주입**하면 되고, **SteamVR은 따로 켜지 않아도 자동으로 뜹니다.**
+(UEVR 본체를 직접 다루는 것보다 UEVR EasyInjector 사용을 권장합니다.)
 
 GameBridge는 DXGI 스왑체인만 후킹하므로, 스테레오 픽셀이 어떤 경로로 만들어졌든(깊이변환/진짜
 스테레오 렌더링/VR 컴포지터) 동일하게 위빙+아이트래킹을 걸 수 있다는 점이 핵심입니다.
@@ -53,22 +59,73 @@ GameBridge는 DXGI 스왑체인만 후킹하므로, 스테레오 픽셀이 어�
   의존하는 것으로 실측 확인됨).
 - .NET 8 Runtime.
 - Geo-11 방식은 3DMigoto가 대상 게임에 미리 설정되어 SBS가 나오고 있어야 하고, VRto3D
-  방식은 SteamVR + VRto3D 드라이버 + UEVR(또는 UEVRDeluxe)이 미리 설치되어 있어야 합니다.
+  방식은 SteamVR + VRto3D 드라이버 + UEVR EasyInjector가 미리 설치되어 있어야 합니다
+  (UEVR 본체를 직접 다루는 것보다 EasyInjector 사용을 권장합니다).
 
 ## 사용법
 
 `Launcher.bat`을 더블클릭 → `Menu.ps1` 대화형 메뉴가 뜹니다.
 
 - 저장된 항목은 번호만 누르면 바로 실행됩니다.
+- **위빙은 방식과 무관하게 자동으로 켜집니다.** 안 켜지면 `Ctrl + O`로 직접 토글할 수 있습니다.
+  - **특정 게임이 시작하자마자 크래시**하면(`DXGI_ERROR_INVALID_CALL` — GameBridge와 geo-11의
+    `d3d11.dll`이 같은 순간에 스왑체인을 후킹하는 경우), `profiles.json`의 해당 항목에
+    `"weaveOffAtStart": true`를 추가하세요. 그러면 그 항목만 위빙이 꺼진 채로 시작하고
+    화면이 뜬 뒤 `Ctrl + O`로 켜면 됩니다.
+  - 게임 하나에서 관찰된 증상이라 전체 기본값이 아니라 **항목별 예외**로 두었습니다.
+- **UEVR 게임(방식 3)을 할 때**: 등록된 SteamVR 항목을 고르면 주입 후 대기 상태가 됩니다. 그 뒤
+  **게임을 실행하고 UEVR EasyInjector로 주입**하면 SteamVR이 자동으로 뜨고, 게임을 끝내면 자동
+  정리됩니다. 게임을 새로 추가 등록할 필요는 없습니다.
 - **A) 새 항목 추가**: 변환 방식(1/2/3) 선택 → 게임 실행 파일 선택(파일 탐색기) → 실제로
   화면에서 위빙/아이트래킹이 됐는지 **직접 보고 y/n으로 확인**해야 저장됩니다(exit code만으로는
   실제 3D 동작 여부를 알 수 없기 때문). Steam 라이브러리 안의 게임이면 `steamapps\appmanifest_*.acf`를
   로컬에서 스캔해서 AppID를 자동으로 찾아 등록하므로, 이후에는 메뉴 번호 선택만으로 Steam AppID를
   통해 바로 실행됩니다. 못 찾으면 "주입 후 게임을 직접 실행 → 종료 감지 → 자동 정리"(watch 모드)로
   등록됩니다.
+- **P) 교정 매개변수(동공거리) 설정 [50-80]**: 입체감의 세기를 조절합니다. Lenovo 트레이 메뉴의
+  "교정 매개변수"와 같은 값이지만, 트레이 UI가 막아둔 76~80 구간까지 쓸 수 있습니다 (아래 참조).
 - **D) 항목 삭제**, **M) 설정 저장 위치 변경** (포터블 - 폴더째로 옮겨도 동작).
 - 게임 내에서 오버레이(Ctrl+L)로 조정한 깊이/팝아웃 값은 세션 종료 시 자동으로 프로파일에
   저장되어 다음 실행에 이어집니다(SyncBack).
+
+## 교정 매개변수(동공거리)가 55~75가 아니라 50~80인 이유
+
+Lenovo 트레이(`BOE3DServiceTray.exe`)의 "교정 매개변수" 다이얼로그는 55~75만 고를 수 있지만,
+**이 제한은 트레이 UI에만 존재합니다.** 실제 값 전달 경로는 이렇습니다:
+
+```
+트레이 UI (Nuitka로 컴파일된 Python + PySide6)          55~75  <- UI 전용 제한
+  └ BOE_ET_setPupillaryDistance (Runtime_BOE_18NBSDK_ETSP.dll)   maxss 50.0f / minss 80.0f
+      └ 네임드 파이프 \\.\pipe\boe3dservicepipe  ("setPupillary:%f")
+          └ Runtime_Service.exe (BOE3DService, LocalService)      50.0f / 80.0f 로 강제
+              └ C:\ProgramData\RuntimeService\config.txt          pupillaryvalue=...
+                  └ 게임 내 Runtime_BOE_18NBSDK_ETDX.dll          동일한 50~80 클램프 후 인터레이싱
+```
+
+`55.0f`/`75.0f` 상수는 네 개의 네이티브 바이너리 어디에도 없습니다 — SDK와 서비스는 처음부터
+50~80을 받도록 만들어져 있고, 트레이 UI만 그보다 좁게 잡아둔 것입니다. 그래서 `P)` 메뉴는
+Lenovo 파일을 패치하지 않고 **트레이가 하는 것과 똑같이** 이미 설치된
+`Runtime_BOE_18NBSDK_ETSP.dll`을 호출합니다 (`BOE_ET_initET(logPath, 0, 0)` →
+`BOE_ET_setPupillaryDistance(값)`). 관리자 권한도 필요 없습니다.
+
+- **80이 하드 실링입니다.** 90을 넣어도 서비스가 80으로 잘라버리는 것을 실측 확인했습니다
+  (2026-07-21). 그 이상은 `Runtime_Service.exe` + `ETSP.dll` + `ETDX.dll` 세 곳의 `0x42A00000`
+  (80.0f) 상수를 패치해야 하는데, 코드 서명이 깨지고 Lenovo 업데이트 시 원복되므로 하지 않습니다.
+- 값은 서비스가 `config.txt`에 즉시 기록하므로 재부팅/게임 실행과 무관하게 유지됩니다.
+
+**주의 — `Alt + Numpad(+/-)` 핫키를 누르면 75로 되돌아갑니다 (실측 확인, 2026-07-21).**
+80으로 설정한 뒤 이 핫키를 누르자 `config.txt`가 즉시 `75.000000`으로 덮어써졌습니다. 80에서 한
+스텝 내려간 것이 아니라 **정확히 75** — 트레이(`BOE3DServiceTray.exe`)의 Python 코드가 자기
+상한으로 클램프한 값을 그대로 다시 쓰기 때문입니다. 이 핫키는 pynput `GlobalHotKeys`로 등록된
+전역 핫키라 게임 안에서도 동일하게 동작합니다.
+
+- 76~80을 유지하려면 **`Alt + Numpad(+/-)`를 쓰지 말고** 조절은 `P)` 메뉴로만 하세요.
+  (고스팅 조정용으로 이 핫키를 안내하는 문구가 `GameInjector.Inject`와 `--help`에 남아 있는데,
+  그건 55~75 범위 안에서 쓸 때의 이야기입니다.)
+- Lenovo 트레이의 "교정 매개변수" 창에 **`보정 매개변수 조정 단축키(Alt + / Alt -)` 체크박스**가
+  있습니다. 이걸 꺼두면 실수로 되돌아가는 것을 막을 수 있을 것으로 보이나, 아직 실측 확인은
+  하지 않았습니다. 창을 열고 확인을 누르는 행위 자체가 75로 되돌릴 수 있으니, 껐다면 `P)`로
+  80을 다시 설정하세요.
 
 ## 알려진 비호환 사례
 
@@ -104,6 +161,9 @@ GameBridge는 DXGI 스왑체인만 후킹하므로, 스테레오 픽셀이 어�
 - `PeArchitecture.cs` — PE 헤더로 32/64비트 판별.
 - `ThirdPartyPayload32.cs` — 사용자 제공 32비트 `ReShade32.dll` + `srReshade` addon 경로.
 - `Menu.ps1` / `Launcher.bat` — 셀프서비스 대화형 메뉴 (Claude 개입 없이 사용자 혼자 운용).
+  `P)`(동공거리)는 `dotnet build` 없이 PowerShell에서 Lenovo SDK를 직접 P/Invoke합니다.
+- `LENOVO_3D_INTERNALS.md` — 아이트래킹/위빙 조절값 리버싱 노트 (호출 체인, 주소, 클램프 위치,
+  Lenovo 자체 튜닝값 전수 조사, 시도했다가 되돌린 것들).
 - `SUPPORTED_GAMES_DEPTH3D.md` — [Depth3D](https://github.com/BlueSkyDefender/Depth3D)
   프로젝트(Lenovo `SuperDepth3D.fx`와 같은 계열 셰이더)가 자체 튜닝값을 가진 869개 게임 목록과,
   그중 확정적으로 Lenovo 파라미터에 매핑 가능한 값들 정리.

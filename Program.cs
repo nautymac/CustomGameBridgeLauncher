@@ -132,7 +132,7 @@ static (GameProfile profile, string? fromLenovo) BuildProfile(string[] args, out
 {
     string? exe = null, key = null, fromLenovo = null;
     int? appId = null;
-    bool is3d = false, dx9 = false;
+    bool is3d = false, dx9 = false, weaveOffAtStart = false;
 
     for (int i = 0; i < args.Length; i++)
     {
@@ -143,6 +143,7 @@ static (GameProfile profile, string? fromLenovo) BuildProfile(string[] args, out
             case "--appid": appId = int.Parse(args[++i]); break;
             case "--from-lenovo": fromLenovo = args[++i]; break;
             case "--is3d": is3d = true; break;
+            case "--weave-off-at-start": weaveOffAtStart = true; break;
             case "--dx9": dx9 = true; break;
             default:
                 Console.Error.WriteLine($"Unknown option: {args[i]}");
@@ -183,6 +184,7 @@ static (GameProfile profile, string? fromLenovo) BuildProfile(string[] args, out
         SteamAppId = appId,
         DXName = dx9 ? "d3d9.dll" : "dxgi.dll",
         Is3D = is3d,
+        WeaveOffAtStart = weaveOffAtStart,
     };
 
     Console.WriteLine($"Lenovo Game Engine dir: {LenovoPaths.GameEngineDir}");
@@ -191,6 +193,8 @@ static (GameProfile profile, string? fromLenovo) BuildProfile(string[] args, out
     Console.WriteLine($"Architecture:           {(is64Bit ? "x64 (Lenovo GameBridge payload)" : "x86 (32-bit srReshade payload - eye-tracking not available)")}");
     Console.WriteLine($"Proxy DLL:              {profile.DXName}");
     Console.WriteLine($"Is3D:                   {profile.Is3D}");
+    if (profile.Is3D)
+        Console.WriteLine($"Weave at startup:       {(profile.WeaveOffAtStart ? "OFF (press Ctrl+O in-game to enable)" : "ON (automatic)")}");
 
     ok = true;
     return (profile, fromLenovo);
@@ -200,7 +204,7 @@ static string ResolveProfileDir(GameProfile profile, string? fromLenovo)
 {
     string profileDir = fromLenovo is not null
         ? ProfileStore.EnsureProfileFromLenovoTemplate(profile.Key, fromLenovo)
-        : ProfileStore.EnsureProfile(profile.Key, profile.Is3D);
+        : ProfileStore.EnsureProfile(profile.Key, profile.Is3D, profile.WeaveOffAtStart);
     Console.WriteLine($"Profile config dir:     {profileDir}");
     return profileDir;
 }
@@ -241,6 +245,12 @@ static void PrintUsage()
                                  templates (see `list-lenovo-templates`) instead of Default.
           --is3d                Game already renders native stereo (e.g. SteamVR titles);
                                  only registers the weave trigger, skips SuperDepth3D conversion.
+                                 Weaving comes up automatically unless --weave-off-at-start.
+          --weave-off-at-start  --is3d only, per-title escape hatch: ship the preset with no
+                                 technique enabled, so weaving starts OFF and you turn it on with
+                                 Ctrl+O once the game is up. Only needed for the odd title that
+                                 crashes with the weave already on at startup (one geo-11 game has
+                                 been seen doing this); everything else weaves automatically.
           --dx9                 Use the d3d9.dll proxy instead of dxgi.dll (old DX9 titles).
 
         Other commands:

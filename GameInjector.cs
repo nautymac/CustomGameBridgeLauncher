@@ -125,6 +125,31 @@ public static class GameInjector
                 Console.Error.WriteLine($"[warn] could not sync back {name}: {ex.Message}");
             }
         }
+
+        PreserveLog(gameDir, profileConfigDir);
+    }
+
+    /// <summary>
+    /// ReShade.log is the only record of what GameBridge actually did during a session - which
+    /// Delay it got, whether the weaver initialized, what the swapchain looked like. Remove()
+    /// deletes it along with everything else we injected, so keep the last session's copy in the
+    /// profile folder; otherwise every "it looked wrong on screen" report is undiagnosable after
+    /// the fact.
+    /// </summary>
+    private static void PreserveLog(string gameDir, string profileConfigDir)
+    {
+        string src = Path.Combine(gameDir, "ReShade.log");
+        if (!File.Exists(src)) return;
+        try
+        {
+            string dest = Path.Combine(profileConfigDir, "LastSession.ReShade.log");
+            ResetReadonly(dest);
+            File.Copy(src, dest, overwrite: true);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[warn] could not keep a copy of ReShade.log: {ex.Message}");
+        }
     }
 
     public static void Remove(GameProfile profile)

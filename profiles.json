@@ -1,46 +1,5 @@
 ﻿[
     {
-        "name":  "Ori and the Will of the Wisps",
-        "exePath":  "D:\\Steam\\steamapps\\common\\Ori and the Will of the Wisps\\oriwotw.exe",
-        "key":  "oriwotw_custom",
-        "mode":  "run",
-        "appid":  1057090,
-        "is3d":  false
-    },
-    {
-        "name":  "Ghostrunner 2",
-        "exePath":  "D:\\Steam\\steamapps\\common\\Ghostrunner 2\\Ghostrunner2\\Binaries\\Win64\\Ghostrunner2-Win64-Shipping.exe",
-        "key":  "Ghostrunner2_custom",
-        "mode":  "run",
-        "appid":  2144740,
-        "is3d":  false
-    },
-    {
-        "name":  "Little Nightmares",
-        "exePath":  "D:\\Steam\\steamapps\\common\\Little Nightmares\\Atlas\\Binaries\\Win64\\LittleNightmares.exe",
-        "key":  "LITTLE_NIGHTMARES",
-        "mode":  "run",
-        "appid":  424840,
-        "is3d":  false
-    },
-    {
-        "name":  "NieR:Automata",
-        "exePath":  "D:\\Steam\\steamapps\\common\\NieRAutomata\\NieRAutomata.exe",
-        "key":  "NIER_AUTOMATA",
-        "mode":  "run",
-        "appid":  524220,
-        "is3d":  false,
-        "fromLenovo":  "NIER_AUTOMATA"
-    },
-    {
-        "name":  "ANNO: Mutationem (Geo-11 SBS)",
-        "exePath":  "D:\\Steam\\steamapps\\common\\ANNOMutationem\\Anno.exe",
-        "key":  "ANNO_MUTATIONEM",
-        "mode":  "run",
-        "appid":  1368030,
-        "is3d":  true
-    },
-    {
         "name":  "SteamVR (UEVR / VRto3D)",
         "exePath":  "D:\\Steam\\steamapps\\common\\SteamVR\\bin\\win64\\vrcompositor.exe",
         "key":  "STEAMVR_COMPOSITOR",
@@ -48,11 +7,12 @@
         "is3d":  true
     },
     {
-        "name":  "Ruiner",
-        "exePath":  "D:\\Steam\\steamapps\\common\\RUINER\\Ruiner\\Binaries\\Win64\\Ruiner-Win64-Shipping.exe",
-        "key":  "Ruiner-Win64-Shipping",
+        "name":  "LittleNightmares",
+        "exePath":  "D:\\Steam\\steamapps\\common\\Little Nightmares\\Atlas\\Binaries\\Win64\\LittleNightmares.exe",
+        "key":  "LittleNightmares",
         "mode":  "run",
-        "appid":  464060,
-        "is3d":  false
+        "is3d":  true,
+        "weaveOffAtStart":  false,
+        "appid":  424840
     }
 ]

@@ -26,6 +26,16 @@ public sealed class GameProfile
     /// depth-based SuperDepth3D.fx conversion to SBS.</summary>
     public bool Is3D { get; init; }
 
+    /// <summary>Is3D only, per-profile opt-out: ship the preset with no technique enabled, so
+    /// weaving starts OFF and the user turns it on with Ctrl+O once the game is up.
+    ///
+    /// Weaving is on by default for every method. This exists because one geo-11/3DMigoto title was
+    /// seen crashing (DXGI_ERROR_INVALID_CALL) when the weave was already enabled at startup -
+    /// GameBridge hooking the swapchain at the same moment geo-11's own d3d11.dll does. That turned
+    /// out to be specific to that game rather than to the geo-11 path, so it is opt-in per profile
+    /// instead of a blanket default.</summary>
+    public bool WeaveOffAtStart { get; init; }
+
     public string GameDirectory => Path.GetDirectoryName(Path.GetFullPath(ExePath))
         ?? throw new InvalidOperationException($"Could not resolve directory for exe path: {ExePath}");
 

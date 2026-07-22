@@ -1,6 +1,9 @@
 bin/
 obj/
-datapath.txt
+
+# Per-game settings written at runtime - lives next to the launcher so the whole folder
+# can be moved as one, but it's user data, not source.
+Profiles/
 
 # Third-party reference cache (2.9MB, re-downloadable from
 # https://github.com/BlueSkyDefender/Depth3D) - not our content, don't commit it.
