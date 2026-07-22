@@ -849,8 +849,50 @@ function Show-Help {
     Write-Host "  - E) 아이트래킹 예측 지연 설정: 항목별로 조절합니다(단위 밀리초, $EyeDelayMin~$EyeDelayMax)."
     Write-Host "    머리를 움직일 때만 생기는 고스팅에 관여합니다(정지 상태는 P) 쪽)."
     Write-Host "    Lenovo도 타이틀마다 45~85로 다르게 씁니다. 기본값은 $DefaultEyeDelay 입니다."
+    Write-Host "  - V) 검증: 설정한 값이 실제로 서비스/위버까지 전달됐는지 확인합니다."
+    Write-Host "    (전달 여부만 확인합니다. 화면이 좋아졌는지는 직접 보셔야 합니다.)"
     Write-Host "  - H) 도움말: 지금 보고 있는 이 화면을 다시 봅니다."
     Write-Host "  - Q) 종료: 프로그램을 닫습니다."
+
+    Write-Host ""
+    Write-Host "고스팅(잔상)이 보일 때 - 어느 값을 만져야 하나" -ForegroundColor Cyan
+    Write-Host "  증상이 언제 나타나는지로 구분합니다. 두 값은 서로 다른 원인을 잡습니다."
+    Write-Host ""
+    Write-Host "  가만히 있어도 겹쳐 보인다      -> P) 교정 매개변수(동공거리)"
+    Write-Host "     좌우 화면이 내 눈에 정확히 들어가도록 맞추는 값입니다. 내 실제"
+    Write-Host "     눈 간격에 가까울수록 선명해집니다. 최대값이 좋은 게 아닙니다."
+    Write-Host ""
+    Write-Host "  머리를 움직일 때만 밀리며 겹친다 -> E) 예측 지연"
+    Write-Host "     카메라가 눈 위치를 잡은 시점과 그 화면이 실제로 패널에 나오는 시점"
+    Write-Host "     사이에는 지연이 있습니다. 그사이 머리가 움직였다면 위빙은 '눈이"
+    Write-Host "     있었던 자리'에 맞춰져 있게 됩니다. 이 값은 그만큼 앞을 내다보고"
+    Write-Host "     미리 보정하라는 뜻입니다. 정지 상태에는 영향이 없습니다."
+    Write-Host ""
+    Write-Host "  예측 지연을 올리면 / 내리면 어떻게 되나" -ForegroundColor Cyan
+    Write-Host "    너무 낮으면 - 위빙이 머리를 따라오지 못합니다. 천천히 꾸준히 움직이는"
+    Write-Host "                  내내 밀린 잔상이 남습니다."
+    Write-Host "    너무 높으면 - 위빙이 머리보다 앞서 나갑니다(오버슈트). '이 속도로 계속"
+    Write-Host "                  움직일 것'이라고 가정하기 때문에, 멈추거나 방향을 바꾸는"
+    Write-Host "                  순간에 가장 심해집니다."
+    Write-Host ""
+    Write-Host "    -> 그래서 이렇게 구분합니다:" -ForegroundColor Green
+    Write-Host "       꾸준히 움직이는 내내 밀린다        = 값이 낮다  -> 올리세요" -ForegroundColor Green
+    Write-Host "       멈추거나 방향 바꿀 때 튄다         = 값이 높다  -> 내리세요" -ForegroundColor Green
+    Write-Host ""
+    Write-Host "    * 흔한 함정: 좌우로 부드럽게만 왕복하며 시험하면 값이 너무 높아도" -ForegroundColor Yellow
+    Write-Host "      좋아 보입니다. 등속 구간에서는 오버슈트가 안 드러나기 때문입니다." -ForegroundColor Yellow
+    Write-Host "      반드시 급정지와 방향 전환을 섞어서 확인하세요." -ForegroundColor Yellow
+    Write-Host "    * 45 / 65 / 85 처럼 간격을 크게 벌려 비교하는 편이 판단하기 쉽습니다." -ForegroundColor DarkGray
+    Write-Host "    * 한 번에 한 값씩만 바꾸세요. P)와 E)를 같이 바꾸면 어느 쪽 효과인지" -ForegroundColor DarkGray
+    Write-Host "      알 수 없게 됩니다." -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "  최적값은 프레임레이트를 따라갑니다" -ForegroundColor Cyan
+    Write-Host "    지연의 상당 부분이 프레임 시간입니다. 그래서 Lenovo도 무겁고 프레임이"
+    Write-Host "    낮은 게임일수록 높은 값을 씁니다:"
+    Write-Host "      45 MonsterHunterRise / 60 Ghostrunner / 65 기본 / 70 Cyberpunk2077"
+    Write-Host "      80 Sekiro,Wukong,Fallout4 / 85 FatalFrame"
+    Write-Host "    프레임레이트를 올리면 최적값이 내려가고 고스팅도 근본적으로 줄어듭니다."
+    Write-Host "    값을 계속 올려야만 나아진다면 지연 자체가 크다는 신호이기도 합니다."
 
     Write-Host ""
     Write-Host "새 항목을 추가할 때 '실제 화면에서 위빙/아이트래킹이 정상적으로" -ForegroundColor Cyan

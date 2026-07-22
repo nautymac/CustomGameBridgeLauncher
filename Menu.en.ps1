@@ -847,8 +847,50 @@ function Show-Help {
     Write-Host "  - E) Eye-tracking prediction delay: per-entry, in milliseconds ($EyeDelayMin-$EyeDelayMax). Affects"
     Write-Host "    ghosting that only appears while you MOVE your head (still-image ghosting is P)."
     Write-Host "    Lenovo tunes it per title across 45-85; the default is $DefaultEyeDelay."
+    Write-Host "  - V) Verify: checks that the values you set actually reached the service/weaver."
+    Write-Host "    (Delivery only - whether the picture improved is still for your eyes.)"
     Write-Host "  - H) Help: shows this screen again."
     Write-Host "  - Q) Quit: closes the program."
+
+    Write-Host ""
+    Write-Host "Seeing ghosting - which value do you touch?" -ForegroundColor Cyan
+    Write-Host "  Tell them apart by WHEN it shows up. They fix different causes."
+    Write-Host ""
+    Write-Host "  Doubled even while holding still   -> P) calibration parameter (pupillary distance)"
+    Write-Host "     Aligns the left/right images to your eyes. The closer to your actual eye"
+    Write-Host "     spacing, the sharper it gets - the maximum is not automatically best."
+    Write-Host ""
+    Write-Host "  Only smears while you move        -> E) prediction delay"
+    Write-Host "     There is a lag between the camera sampling your eye position and that frame"
+    Write-Host "     reaching the panel. If your head moved in between, the weave is aligned to"
+    Write-Host "     where your eyes WERE. This value says how far ahead to predict. It does"
+    Write-Host "     nothing while you hold still."
+    Write-Host ""
+    Write-Host "  What raising / lowering the prediction delay does" -ForegroundColor Cyan
+    Write-Host "    Too low  - the weave lags behind your head. Smearing persists the whole time"
+    Write-Host "               you move steadily."
+    Write-Host "    Too high - the weave leads your head (overshoot). It assumes you will keep"
+    Write-Host "               moving at the same speed, so the error is worst exactly when you"
+    Write-Host "               stop or change direction."
+    Write-Host ""
+    Write-Host "    -> So you can tell them apart:" -ForegroundColor Green
+    Write-Host "       smears throughout steady motion   = too low   -> raise it" -ForegroundColor Green
+    Write-Host "       snaps when stopping / reversing   = too high  -> lower it" -ForegroundColor Green
+    Write-Host ""
+    Write-Host "    * Common trap: panning smoothly back and forth makes even a too-high value" -ForegroundColor Yellow
+    Write-Host "      look good, because overshoot doesn't show during constant velocity." -ForegroundColor Yellow
+    Write-Host "      Always mix in hard stops and direction changes." -ForegroundColor Yellow
+    Write-Host "    * Compare widely spaced values (45 / 65 / 85) - easier to judge." -ForegroundColor DarkGray
+    Write-Host "    * Change one value at a time. Moving P) and E) together makes it impossible" -ForegroundColor DarkGray
+    Write-Host "      to tell which one did what." -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "  The best value tracks your framerate" -ForegroundColor Cyan
+    Write-Host "    Much of the latency is frame time, which is why Lenovo gives heavier,"
+    Write-Host "    lower-framerate titles higher values:"
+    Write-Host "      45 MonsterHunterRise / 60 Ghostrunner / 65 default / 70 Cyberpunk2077"
+    Write-Host "      80 Sekiro,Wukong,Fallout4 / 85 FatalFrame"
+    Write-Host "    Raising the framerate lowers the best value and reduces ghosting at the root."
+    Write-Host "    Needing ever-higher values is itself a sign the latency is large."
 
     Write-Host ""
     Write-Host "Why 'Did weaving/eye-tracking actually work on screen? (y/n)' shows up" -ForegroundColor Cyan
