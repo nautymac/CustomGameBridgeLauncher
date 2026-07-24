@@ -76,13 +76,91 @@ Double-click `Launcher-en.bat` â†’ the `Menu.en.ps1` interactive menu opens
   directly via that Steam AppID. If it can't find one, it registers in watch mode
   ("inject, then wait for you to launch the game yourself, detect exit, clean up
   automatically").
-- **P) Calibration parameter (pupillary distance) [50-80]**: controls how strong the 3D
-  effect is. Same value as "Calibration parameter" in Lenovo's tray menu, except you can also
-  use the 76-80 range that the tray UI hides (see below).
-- **D) Delete entry**, **M) Change settings folder** (portable - works even if you move the
-  whole folder).
+- **P) Calibration parameter (pupillary distance) [50-80]**: system-global. Includes the
+  76-80 range that the tray UI hides (see below).
+- **E) Eye-tracking prediction delay [1-99 ms]**: per entry. Affects ghosting that only
+  shows up while you move (see below).
+- **V) Verify**: checks that the values you set actually reached the service/weaver.
+  Delivery only - whether the picture improved is still for your eyes.
+- **D) Delete entry**.
 - Depth/pop-out values you adjust in-game via the overlay (Ctrl+L) are automatically saved
   back to the profile when the session ends, carrying over to the next launch (SyncBack).
+- Everything is stored **inside the launcher folder** - the game list in `profiles.json`,
+  per-game tuning in `Profiles\<key>\`. Move the folder and it all comes along.
+
+## Tuning ghosting - P) and E) fix different causes
+
+Tell them apart by **when** the ghosting shows up.
+
+| Symptom | Knob | Range |
+|---|---|---|
+| Doubled even while holding still | **P)** calibration parameter (pupillary distance) | 50-80 (hard ceiling) |
+| Smears only while you move | **E)** prediction delay | 1-99 ms (file-parsing limit) |
+
+### P) Calibration parameter - aligns the images to your eyes
+
+The closer to your actual eye spacing, the sharper it gets. **The maximum is not
+automatically best.** It's system-global, so it applies to 3D Media Player and Media
+Converter as well as games.
+
+> ⚠️ Pressing `Alt + Numpad(+/-)` makes Lenovo's tray snap the value back into 55-75.
+> To keep 76-80, don't use that hotkey - adjust only through `P)`.
+
+### E) Prediction delay - compensates for latency ahead of time
+
+There's a lag between the camera sampling your eye position and that frame reaching the
+panel. If your head moved in between, the weave is aligned to **where your eyes were**.
+This value says how far ahead to predict, so it does **nothing while you hold still**.
+
+Raising / lowering:
+
+- **Too low** - the weave lags behind your head. Smearing persists the whole time you move
+  steadily.
+- **Too high** - the weave *leads* your head (overshoot). It assumes you'll keep moving at
+  the same speed, so the error is worst exactly when you **stop or change direction**.
+
+```
+smears throughout steady motion   = too low   -> raise it
+snaps when stopping / reversing   = too high  -> lower it
+```
+
+> ⚠️ **Common trap**: panning smoothly back and forth makes even a too-high value look
+> good, because overshoot never shows during constant velocity. **Always mix in hard stops
+> and direction changes.** And change one value at a time - moving `P)` and `E)` together
+> makes it impossible to tell which did what.
+
+**The best value tracks your framerate.** Much of the latency is frame time, which is why
+Lenovo gives heavier, lower-framerate titles higher values:
+
+```
+45 MonsterHunterRise / 60 Ghostrunner / 65 default / 70 Cyberpunk2077
+80 Sekiro,Wukong,Fallout4 / 85 FatalFrame
+```
+
+Raising the framerate lowers the optimum and reduces ghosting at the root.
+
+> The raise/lower direction itself is **inference** - from how prediction works plus the
+> tuning pattern above. The overshoot end has not been observed directly.
+
+### Why E) is limited to 1-99
+
+`GameBridge.addon` parses `EyePreDelay.ini` only **two digits deep**. Writing `Delay=115`
+makes the addon read `11` - silently, with no error anywhere. That's also why every value
+Lenovo ships is a two-digit 45-85. So the menu refuses anything over 99.
+
+The unit is milliseconds (`BOE_ETDX_setPredictDelay` divides by `1000.0f`).
+
+### What V) actually verifies
+
+It reads both values back from the far end instead of trusting what was written:
+
+- **Pupillary distance** - `BOE_ET_getPupillaryDistance` queries the service over its named
+  pipe (not just reading the file back).
+- **Prediction delay** - compares the configured value against what the last session's
+  `ReShade.log` recorded the *addon parsing* and the *weaver receiving*. If the weaver never
+  initialised, it tells you weaving didn't run that session at all.
+
+**It verifies delivery, not effect.**
 
 ## Why the calibration parameter is 50-80 here, not 55-75
 
@@ -151,9 +229,10 @@ GameBridge injection.
 - `LenovoPaths.cs` â€” locates Lenovo's install paths (Game Engine, GameDll, Config, the live
   Hotkey.ini).
 - `GameProfile.cs` / `ProfileStore.cs` â€” the profile model and our own config store
-  (`%LocalAppData%\CustomGameBridgeLauncher\Profiles\<key>`, completely separate from
-  Lenovo's `%ProgramData%\Lenovo_3DDir` so Lenovo's own background scan thread can't touch
-  it).
+  (**`Profiles\<key>\` inside the launcher folder**, so moving the folder takes the settings
+  with it. Kept completely separate from Lenovo's `%ProgramData%\Lenovo_3DDir` so Lenovo's own
+  background scan thread can't touch it. Profiles left in the old `%LocalAppData%` location are
+  migrated automatically on first use).
 - `GameInjector.cs` â€” the core inject/cleanup logic, ported from Lenovo
   `GameEngine.Common.UtilityTool.CopyGameFiles`/`RemoveGameFiles`. Includes the 32-bit-only
   path (`InjectFor32Bit`) and `SyncBack`, which pulls depth/pop-out values back at the end
@@ -167,7 +246,12 @@ GameBridge injection.
   addon.
 - `Menu.ps1` / `Launcher.bat` (Korean) and `Menu.en.ps1` / `Launcher-en.bat` (English) â€” the
   self-service interactive menu (run entirely by the user, no developer involvement
-  needed).
+  needed). `P)` (pupillary distance) and `V)` (verification) P/Invoke Lenovo's SDK straight
+  from PowerShell with no `dotnet build`; `E)` (prediction delay) writes the profile's
+  `EyePreDelay.ini`.
+- `LENOVO_3D_INTERNALS.md` — reverse-engineering notes for the eye-tracking/weaving values
+  (call chains, addresses, clamp sites, Lenovo's own per-title tuning, and what was tried
+  and reverted).
 - `SUPPORTED_GAMES_DEPTH3D.md` â€” a list of 869 games with their own tuning values from the
   [Depth3D](https://github.com/BlueSkyDefender/Depth3D) project (the shader family Lenovo's
   `SuperDepth3D.fx` comes from), plus which of those values reliably map to Lenovo's own
